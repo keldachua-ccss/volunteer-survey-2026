@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Volunteer Wrapped</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, loud, celebratory, a thank-you first and a check-in second
+   IDEA: a year-end story reel of the whole organisation, then "your turn"
+   PICTURE: each card is a flat colour field with one huge number or shape
+   COLOUR and TYPE: tomato, cobalt, lime, blush, sun, ink; Archivo 900 + Inter
+   LAYOUT: phone-shaped story on a dark stage, progress bars on top, one idea per card */
+:root{color-scheme:dark;--stage:#0d0d0f;--ink:#002169;--paper:#fff8ef;
+  --orange:#e85d04;--tomato:#ff4f3a;--cobalt:#1f3cff;--lime:#c8f169;--blush:#ffb3d1;--sun:#ffc93c;--teal:#00a88f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--stage);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;display:grid;place-items:center;overflow:hidden}
+.phone{position:relative;width:min(440px,100vw);height:min(100dvh,880px);overflow:clip;border-radius:clamp(0px,(100vw - 460px)*99,28px);box-shadow:0 30px 80px #0008}
+.bars{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:3px;z-index:5}
+.bars i{flex:1;height:4px;border-radius:2px;background:#0003;overflow:hidden}
+.bars i b{display:block;height:100%;width:0;background:currentColor}
+.bars i.done b{width:100%}
+.bars i.on b{animation:fill var(--dur,6s) linear forwards}
+@keyframes fill{to{width:100%}}
+.top{position:absolute;top:26px;left:16px;right:12px;z-index:5;display:flex;justify-content:space-between;align-items:center;font:700 13px Archivo,sans-serif}
+.top button{background:none;border:0;color:inherit;font:inherit;padding:10px;cursor:pointer;min-height:44px;min-width:44px;display:grid;place-items:center}
+.top button svg,.fwd svg{display:block}
+.fwd{position:absolute;right:22px;bottom:24px;width:56px;height:56px;border-radius:50%;border:2.5px solid currentColor;background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer;z-index:4;transition:transform .15s}
+.fwd:active,.bwd:active{transform:scale(.92)}
+.bwd{position:absolute;left:22px;bottom:24px;width:56px;height:56px;border-radius:50%;border:2.5px solid currentColor;background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer;z-index:4;transition:transform .15s}
+.bwd svg{display:block}
+.bwd:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.fwd:focus-visible,.top button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.card{position:absolute;inset:0;overflow:clip;padding:96px 28px 28px;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .35s, transform .45s cubic-bezier(.2,.8,.2,1);transform:scale(1.04)}
+.card.on{opacity:1;pointer-events:auto;transform:none}
+.card.scrolly{overflow-y:auto;padding-top:0}
+.card.scrolly .shape{display:none}
+.card.scrolly::before{content:"";position:sticky;top:0;display:block;flex:none;height:92px;margin:0 -28px 4px;background:inherit;z-index:3}
+.shape{position:absolute;pointer-events:none;border-radius:50%;transition:transform 1.1s cubic-bezier(.2,.9,.2,1)}
+.card:not(.on) .shape{transform:translateY(60px) scale(.6) rotate(-20deg)}
+h1,h2{font-family:Archivo,sans-serif;font-weight:900;line-height:1.02;margin:0 0 14px;letter-spacing:-.02em;text-wrap:balance;position:relative}
+h1{font-size:clamp(38px,11vw,52px)}
+h2{font-size:clamp(28px,8vw,36px)}
+.big{font:900 clamp(84px,28vw,140px)/.9 Archivo,sans-serif;letter-spacing:-.05em;position:relative;margin:0 0 8px}
+.pic{position:relative;display:block;width:100%;aspect-ratio:16/9;height:auto;flex:none;object-fit:cover;border-radius:8px;box-shadow:0 16px 36px #0005;margin:0 0 22px;background:#0002}
+/* Recap cards with a photo: photo runs edge to edge, everything centred */
+.card{text-align:center}
+.card:not(.scrolly){justify-content:center;align-items:center}
+.card:not(.has-pic):not(.scrolly){padding-bottom:96px}
+.hl{color:var(--orange)}
+.card h1 big *{text-transform:none!important}
+.card h1 big{display:block;font-size:clamp(52px,16vw,80px);line-height:.92;letter-spacing:-.04em;margin:6px 0 14px;text-transform:none!important;overflow-wrap:normal}
+.card p{margin-left:auto;margin-right:auto}
+/* Survey and particulars cards: questions stay left-aligned, starting at the top */
+.card.light:not(.thankscard){text-align:left;justify-content:flex-start;align-items:stretch}
+.card.light:not(.thankscard) p{margin-left:0;margin-right:0}
+.card.has-pic{padding-bottom:96px}
+.card>.opts,.card>.chips,.card>.nav,.card>textarea,.card>.wc,.card>.scale,.card>.faces,.card>.status{align-self:stretch}
+.has-pic .pic{width:calc(100% + 56px);max-width:none;margin:0 -28px 26px;border-radius:0;box-shadow:none}
+.has-pic p{margin-left:auto;margin-right:auto}
+.has-pic .big{font-size:clamp(72px,22vw,112px)}
+.has-pic h1{font-size:clamp(32px,9vw,44px)}
+.covers{display:flex;flex-direction:column;align-items:center;margin:0 0 34px;position:relative;width:100%}
+.covers .pic{width:84%;margin:0;transform:rotate(-4deg)}
+.covers .pic+.pic{margin:-10% 0 0 16%;transform:rotate(4deg)}
+.thanks-pic{margin:6px 0 22px}
+.thankscard{text-align:center}
+.thankscard .th-title{margin-top:auto}
+.thankscard .thanks{margin:0 auto}
+.thankscard .privacy{margin-left:auto;margin-right:auto}
+.donecard .shape{display:none}
+.lik{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;position:relative;margin-bottom:6px}
+.lik .opt{border-radius:10px;padding:6px 2px;min-height:50px;font:700 11px/1.15 Archivo,sans-serif;text-align:center}
+.stmt{font:600 15px/1.35 Inter,sans-serif;margin:16px 0 7px}
+.card.light{--ink:#002169;--paper:#fff;color-scheme:light}
+/* Survey cards: answer buttons and text boxes sit right under the question */
+.card.light .opts,.card.light .chips,.card.light .scale,.card.light .faces{margin-top:6px}
+.card.light textarea,.card.light input,.card.light select{background:#fff;color:#002169}
+select{width:100%;font:16px Inter,sans-serif;padding:12px 14px;border-radius:14px;border:2.5px solid currentColor;position:relative;min-height:50px}
+select:focus{outline:3px solid var(--ink);outline-offset:3px}
+.fld[hidden]{display:none}
+.my{display:grid;grid-template-columns:1.2fr 1fr;gap:8px}
+.my select:disabled{opacity:.4}
+.wc{font-size:13px;opacity:.7;text-align:right;margin-top:6px;position:relative}
+.wc.full{opacity:1;font-weight:700}
+.thanks{font:500 clamp(22px,6.4vw,28px)/1.3 Archivo,sans-serif;max-width:none;margin:8px 0 0}
+.thanks b{font-weight:900}
+.privacy{font-size:14px;opacity:.85;margin-top:auto;padding-top:20px;font-style:italic}
+.donecard h1{font-size:clamp(36px,11vw,52px);margin-top:0}
+.donecard{justify-content:center;align-items:center;text-align:center}
+.card.light .summary{border:2.5px solid #002169;box-shadow:8px 8px 0 #002169}
+.nav{display:flex;gap:10px;margin-top:18px;position:relative;flex:none}
+.nav .next{margin-top:0;flex:1}
+.back{min-height:56px;width:56px;flex:none;padding:0;display:grid;place-items:center;border-radius:50%;border:2.5px solid currentColor;background:transparent;color:inherit;font:900 18px Archivo,sans-serif;cursor:pointer}
+.back:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.unit{font:700 22px Archivo,sans-serif;position:relative}
+p{margin:0 0 12px;font-size:17px;position:relative;max-width:34ch}
+.sub{opacity:.8}
+.moments{list-style:none;margin:auto 0 0;padding:0;position:relative;display:grid;gap:12px}
+.moments li{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:baseline;border-top:2.5px solid currentColor;padding-top:10px}
+.moments b{font:900 30px/1 Archivo,sans-serif}
+.opts{display:grid;gap:10px;position:relative;margin-top:auto}
+.opt{font:700 17px Archivo,sans-serif;min-height:52px;padding:12px 18px;border-radius:999px;border:2.5px solid currentColor;background:transparent;color:inherit;text-align:left;cursor:pointer;transition:transform .15s}
+.opt:active{transform:scale(.97)}
+.opt[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;position:relative;margin-top:auto}
+.chips .opt{min-height:44px;padding:8px 16px;font-size:15px}
+.scale{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px;position:relative;margin-top:auto}
+.scale .opt{padding:0;min-height:48px;text-align:center;border-radius:10px;font-size:15px}
+.ends{display:flex;justify-content:space-between;font-size:13px;margin-top:6px;position:relative}
+.faces{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;position:relative;margin-top:auto}
+.faces .opt{border-radius:18px;padding:12px 0;text-align:center;font-size:34px;line-height:1;min-height:78px}
+.faces small{display:block;font:600 11px Inter,sans-serif;margin-top:6px}
+textarea,input{width:100%;font:16px Inter,sans-serif;padding:12px 14px;border-radius:14px;border:2.5px solid currentColor;background:#fff8;color:var(--ink);position:relative;resize:none}
+textarea{min-height:120px}
+input[aria-invalid=true]{border-color:#b00020;background:#fff}
+textarea:focus,input:focus,.opt:focus-visible,.next:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+label{font:700 14px Archivo,sans-serif;display:block;margin:12px 0 5px;position:relative}
+label .req{font:600 12px Inter,sans-serif;opacity:.7}
+.err{font-size:13px;color:#8a0016;font-weight:600;position:relative;min-height:0;margin-top:4px}
+.check{display:flex;gap:10px;align-items:flex-start;font:400 14px/1.4 Inter,sans-serif;margin-top:16px}
+.check input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--ink)}
+.next{position:relative;margin-top:18px;align-self:stretch;min-height:56px;border:0;border-radius:999px;background:var(--ink);color:var(--paper);font:900 18px Archivo,sans-serif;cursor:pointer;flex:none}
+.next:disabled{opacity:.3;cursor:default}
+.hint{position:relative;font-size:13px;opacity:.75;margin-top:auto}
+.tapzone{position:absolute;inset:80px 0 0;z-index:1}
+.card>*:not(.shape):not(.tapzone){z-index:2}
+.summary{background:var(--paper);border-radius:22px;padding:22px;position:relative;margin-top:auto;box-shadow:8px 8px 0 var(--lime)}
+.summary .name{font:900 28px/1 Archivo,sans-serif;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px}
+.stats div span{display:block;font:600 12px Inter,sans-serif;opacity:.65}
+.stats div b{font:900 19px/1.15 Archivo,sans-serif}
+.status{position:relative;font-size:14px;margin-top:10px}
+pre{position:relative;background:#fff2;padding:12px;border-radius:12px;font-size:12px;max-height:170px;overflow:auto;white-space:pre-wrap}
+/* All lowercase everywhere except the boxes people type into. Change lowercase to none to turn it off. */
+*:not(input):not(textarea):not(select):not(option):not(pre){text-transform:lowercase!important}
+.rtext{display:flex;flex-direction:column;align-items:center;position:relative;z-index:2}
+/* ---------- Wide screens (desktop, or embedded in a wide page) ---------- */
+@media (min-width:820px){
+  :root{color-scheme:light}
+  html,body{background:#fff}
+  .card .shape{left:auto!important;right:-90px;top:-140px!important;width:340px!important;height:340px!important}
+  .phone{width:min(1120px,calc(100vw - 32px));height:min(calc(100dvh - 32px),760px);border-radius:28px;box-shadow:0 24px 60px #00216933}
+  .top{left:32px;right:24px;top:30px;font-size:14px}
+  .bars{left:28px;right:28px;top:16px}
+  .card{padding:100px 64px 110px}
+  .card h1{font-size:clamp(44px,5vw,60px)}
+  .card h1 big{font-size:clamp(88px,10vw,128px)}
+  .card p{font-size:19px;max-width:46ch}
+  .card .big{font-size:clamp(110px,12vw,150px)}
+  .card .unit{font-size:28px}
+  .fwd,.bwd{bottom:32px;width:60px;height:60px}.fwd{right:32px}.bwd{left:32px}
+  /* photo cards: photo on the left, words on the right */
+  .card.has-pic{flex-direction:row;align-items:center;justify-content:center;gap:56px;text-align:left;padding:96px 72px 110px}
+  .has-pic .pic{width:58%;max-width:640px;margin:0;border-radius:16px;box-shadow:0 20px 44px #0005}
+  .has-pic .rtext{flex:1;align-items:flex-start;max-width:400px}
+  .has-pic .rtext p{margin-left:0}
+  .has-pic .big{font-size:clamp(96px,10vw,140px)}
+  /* survey cards: comfortable reading column in the middle */
+  .card.light{padding-left:max(64px,calc(50% - 360px));padding-right:max(64px,calc(50% - 360px))}
+  .card.scrolly::before{margin-left:calc(-1 * max(64px,calc(50% - 360px)));margin-right:calc(-1 * max(64px,calc(50% - 360px)));height:96px}
+  .card.light h2{font-size:38px}
+  .lik .opt{font-size:13px;min-height:52px}
+  .thankscard .thanks{font-size:30px;max-width:30ch}
+  .covers{flex-direction:row;justify-content:center;max-width:860px;margin-bottom:40px}
+  .covers .pic{width:50%;transform:rotate(-4deg)}
+  .covers .pic+.pic{margin:0 0 0 -5%;transform:rotate(4deg) translateY(24px)}
+  .donecard h1{font-size:56px}
+}
+@media(prefers-reduced-motion:reduce){.card,.shape{transition:none!important}.bars i.on b{animation:none;width:100%}}
+</style>
+</head>
+<body>
+<main class="phone">
+  <div class="bars" id="bars"></div>
+  <div class="top"><span id="org"></span><button id="pause" aria-label="Pause"></button></div>
+  <div id="cards"></div>
+</main>
+<script>
+/* =====================================================================
+   SETTINGS: everything you edit lives in this block.
+   Rules: keep the quotes "" around text, and a comma after every } or ]
+   except the last one in a list. See the guide for step-by-step help.
+   ===================================================================== */
+const CONFIG = {
+  org: "trilight community services",
+  year: 2026,
+  // Paste your Power Automate "When an HTTP request is received" URL between the quotes.
+  // Leave it empty ("") for preview mode: answers are shown on screen, not sent.
+  flowUrl: "https://default32e8211ec3cd47439ffabeabd9b7c9.94.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/09/workflows/46e0bb0ed12f4b79a2a93c31a8191b0f/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=dRiHqW0SuD6wv-rBmy0RJz4cA9AUTwzv_MmWx61Q1Ts",
+  privacy: "All particulars collected will be handled in accordance with CCSS’ personal data protection policies.",
+
+  /* ---------- PART 1: THE WRAPPED RECAP (plays automatically) ----------
+     Card types:
+       title  -> { type:"title",  small:"", title:"", text:"" }
+       number -> { type:"number", before:"", number:12345, unit:"", after:"" }
+       list   -> { type:"list",   title:"", items:[ ["big bit","small bit"], ... ] }
+     Wrap words in <big> </big> in a title to make them extra large on their own line,
+     and in <orange> </orange> to colour them orange.
+     background:"navy" or background:"light" (optional) picks a card's background colour.
+     Photos (optional, any card): add  photo:"photos/yourfile.jpg", alt:"what the photo shows"
+     after uploading the photo into a "photos" folder in the same GitHub repository.      */
+  recap: [
+    { type:"title",  background:"navy", title:"<big>2026, <orange>wrapped.</orange></big>Look what we did together.", text:"A quick look at 2026, then a few minutes to update your details and tell us how it went." },
+    { type:"number", before:"More than", number:400, unit:"regular volunteers", after:"showed up for our community again and again.", photo:"photos/regular-volunteers.jpg", alt:"Collage of volunteers with children and seniors at CCSS programmes" },
+    { type:"number", before:"Together, we ran more than", number:1300, unit:"volunteering sessions", after:"That's more than 3 sessions every day of the year.", photo:"photos/sessions.jpg", alt:"Collage of volunteering sessions: laser tag, crafts with seniors, reading with children" },
+    { type:"number", before:"We welcomed", number:200, unit:"new volunteers", after:"onboarded this year. Welcome to the family!", photo:"photos/new-volunteers.jpg", alt:"Collage of new volunteers at health education, games and outdoor activities" },
+    { type:"title",  background:"light", title:"We couldn't have done it without <big><orange>YOU!</orange></big>", text:"Please take a few moments to help us plan for 2027." }
+  ],
+
+  /* ---------- PART 2: FEEDBACK SURVEY (one question per card) ----------
+     Question types:
+       faces  -> 5 emoji faces, saved as 1-5
+       choice -> pick ONE option          (options:[...])
+       multi  -> pick ANY number          (options:[...])
+       scale  -> 0 to 10                  (low:"", high:"")
+       text   -> free-text box            (placeholder:"")
+     Every question needs a unique id: short, no spaces (it becomes the Excel column name).
+     required:true means they can't skip it. Add an option's description after " | ".   */
+  survey: [
+    // Form-style cards (several questions on one card) use { title:"", fields:[ ... ] } like Part 3.
+    // Extra field kind for these cards: likert -> a 5-point row. scale:"agree" or scale:"satisfied".
+    // showIf:{ id:"...", equals:"..." } shows a card only when an earlier answer matches.
+    { title:"First, a little about you", fields:[
+      { id:"gender", kind:"choice", label:"Gender", required:true, options:["Male","Female"] },
+      { id:"age", kind:"choice", label:"Age", required:true, options:["<18","18-24","25-29","30-39","40-49","50-59","60 and above"] },
+      { id:"employment", kind:"choice", label:"Employment Status", required:true, options:["Employed full time","Employed part time","Self employed","Full time student","Retired","Others"] },
+      { id:"employmentOther", kind:"short", label:"Please specify", required:true, showIf:{ id:"employment", equals:"Others" } }
+    ]},
+    { title:"Your volunteering", fields:[
+      { id:"programme", kind:"multi", label:"Programme (pick all that apply)", required:true, options:["Ad-hoc","CareKids","CareElderly@Golden Ginger","CareElderly@Circuit","d'Klub@CarePoint","d'Klub@CCK","d'Klub@Cheng San","d'Klub@East Canberra","d'Klub@Nee Soon","d'Klub@Stirling View","SWISH","Youth Space"] },
+      { id:"frequency", kind:"choice", label:"How often do you volunteer?", required:true, options:["Several times a week","Once a week","A few times a month","Once a month","Every few months","Once a year"] },
+      { id:"travelTime", kind:"choice", label:"Travel time to programme", required:true, options:["<10 minutes","10 - <20 minutes","20 - <30 minutes","30 - 60 minutes",">60 minutes"] }
+    ]},
+    { title:"Why did you choose to volunteer?", text:"Pick as many as you like.", fields:[
+      { id:"whyVolunteer", kind:"multi", label:"", required:true, options:["I want to give back to the community","I believe in the work of the organisation","The volunteer opportunity fits my schedule","I like being part of the team here","It is near to my home","My friends/family encouraged me","Others"] },
+      { id:"whyOther", kind:"short", label:"Others (please share)" }
+    ]},
+    { title:"How did you know about us?", text:"Pick as many as you like.", fields:[
+      { id:"heardFrom", kind:"multi", label:"", required:true, options:["Trinity Christian Centre","Word of mouth","Volunteering with company/school/organisation","Social media","Google","Website","Giving.sg","TV/Newspaper/Radio/Roadshows","Others"] },
+      { id:"heardOther", kind:"short", label:"Others (please share)" }
+    ]},
+    { title:"To what extent do you agree with the following statements:", fields:[
+      { id:"orgAppreciates", kind:"likert", scale:"agree", required:true, label:"The organisation appreciates their volunteers" },
+      { id:"orgCommsFrequent", kind:"likert", scale:"agree", required:true, label:"The organisation communicates frequently with their volunteers" },
+      { id:"orgCommsQuality", kind:"likert", scale:"agree", required:true, label:"The quality of communication from the organisation is excellent" },
+      { id:"orgListens", kind:"likert", scale:"agree", required:true, label:"The organisation listens to feedback from their volunteers" },
+      { id:"orgGivesFeedback", kind:"likert", scale:"agree", required:true, label:"The organisation gives regular feedback to volunteers" }
+    ]},
+    { title:"To what extent are you satisfied with your volunteer role:", fields:[
+      { id:"satProgramme", kind:"likert", scale:"satisfied", required:true, label:"The programmes/project I volunteer(ed) with" },
+      { id:"satTime", kind:"likert", scale:"satisfied", required:true, label:"The amount of time I spend volunteering with the organisation" },
+      { id:"satStaffHelp", kind:"likert", scale:"satisfied", required:true, label:"The availability of help from staff when needed" },
+      { id:"satSkillsUsed", kind:"likert", scale:"satisfied", required:true, label:"How well my skills are being used" },
+      { id:"satTrainingQuality", kind:"likert", scale:"satisfied", required:true, label:"The quality of volunteer training I receive" },
+      { id:"satTrainingFrequency", kind:"likert", scale:"satisfied", required:true, label:"The frequency of volunteer training conducted" }
+    ]},
+    { title:"To what extent do you agree with the following statements:", fields:[
+      { id:"meaningful", kind:"likert", scale:"agree", required:true, label:"The work I do with the organisation is meaningful" },
+      { id:"moreTime", kind:"likert", scale:"agree", required:true, label:"I would like to spend more of my time with the organisation" },
+      { id:"belonging", kind:"likert", scale:"agree", required:true, label:"I feel a sense of belonging in the organisation" },
+      { id:"recommend", kind:"likert", scale:"agree", required:true, label:"I will recommend the organisation to my friends, family and/or school" },
+      { id:"continueVolunteering", kind:"likert", scale:"agree", required:true, label:"I will continue volunteering with the organisation" }
+    ]},
+    { id:"attendedTraining", type:"choice", required:true, title:"Have you attended any training with CCSS?", options:["Yes","No"] },
+    { title:"About the training", showIf:{ id:"attendedTraining", equals:"Yes" }, fields:[
+      { id:"trainingBy", kind:"choice", label:"The training was conducted by:", required:true, options:["The programme/service that I volunteer with","An external training provider"] },
+      { id:"trainingBeneficial", kind:"likert", scale:"agree", required:true, label:"The training conducted was beneficial for me" },
+      { id:"trainingExpectations", kind:"likert", scale:"agree", required:true, label:"The training met my expectations" }
+    ]},
+    { id:"trainingWishes", type:"text", maxWords:100, title:"What are some training and development programmes that you would like to attend?", placeholder:"e.g. sign language, caregiving, engaging children" },
+    { id:"otherFeedback", type:"text", maxWords:150, title:"Any other feedback?", text:"We hear and value your feedback." }
+  ],
+
+  /* ---------- PART 3: CONTACT UPDATE (a few fields per card) ----------
+     Each card: { title:"", text:"", fields:[ ... ] }
+     Field kinds:
+       short    -> one-line text box
+       email    -> checked for a valid email
+       phone    -> checked for at least 8 digits
+       long     -> big text box
+       date     -> date picker
+       choice   -> pick ONE option   (options:[...])
+       multi    -> pick ANY number   (options:[...])
+     Every field needs a unique id (it becomes the Excel column name).
+     Keep the "email" field: Excel uses it to match each volunteer.   */
+  update: [
+    // Extra field kinds here: dob (dd/mm/yyyy), postal (6 digits), select (drop-down list).
+    // showIf on a field shows it only when an earlier answer matches.
+    { title:"Let's get your details up to date", fields:[
+      { id:"firstName", kind:"short", label:"First name (as in NRIC)", required:true, placeholder:"e.g. Mei Ling" },
+      { id:"lastName",  kind:"short", label:"Last name / surname (as in NRIC)", required:true, placeholder:"e.g. Tan" },
+      { id:"dob",    kind:"dob",   label:"Date of birth", required:true, placeholder:"dd/mm/yyyy" },
+      { id:"email",  kind:"email", label:"Email", required:true },
+      { id:"mobile", kind:"phone", label:"Mobile", required:true },
+      { id:"startedVolunteering", kind:"monthyear", label:"When did you start volunteering with us?", required:true }
+    ]},
+    { title:"Your address", fields:[
+      { id:"addressLine1", kind:"short",  label:"Address line 1", required:true, placeholder:"Block / house number and street" },
+      { id:"addressLine2", kind:"short",  label:"Address line 2 (optional)", placeholder:"Unit number, building name" },
+      { id:"postalCode",   kind:"postal", label:"Postal code", required:true, placeholder:"6 digits" }
+    ]},
+    { title:"Just in case", text:"Who should we call in the event of an emergency?", fields:[
+      { id:"emergencyName",     kind:"short",  label:"Emergency contact name", required:true },
+      { id:"emergencyPhone",    kind:"phone",  label:"Emergency contact number", required:true },
+      { id:"emergencyRelation", kind:"select", label:"Relationship to you", required:true,
+        options:["Spouse","Parent / Guardian","Sibling","Child","Grandparent","Others (please specify)"] },
+      { id:"emergencyRelationOther", kind:"short", label:"Please specify", required:true,
+        showIf:{ id:"emergencyRelation", equals:"Others (please specify)" } }
+    ]},
+    { title:"Your plans for 2027", fields:[
+      { id:"continue2027",   kind:"choice", label:"Will you be continuing as a volunteer in 2027?", required:true, options:["Yes","No"] },
+      { id:"notContinuingReason", kind:"long", label:"Could you share why?", required:true, maxWords:100,
+        showIf:{ id:"continue2027", equals:"No" } },
+      { id:"newRole",        kind:"choice", label:"Would you like to take on a new role?", required:true, options:["Yes","No"],
+        showIf:{ id:"continue2027", equals:"Yes" } },
+      { id:"newRoleDetails", kind:"long",   label:"What role(s) would you like to take on?", required:true,
+        showIf:{ id:"newRole", equals:"Yes" } }
+    ]}
+  ],
+
+  /* ---------- PART 4: LAST CARDS ---------- */
+  shoutout: null,   // set to { id:"shoutout", title:"…", placeholder:"…" } to bring back the shout-out card
+  // Last card before sending. Wrap words in <b> </b> to make them bold.
+  // To add a photo: upload it to the photos folder, then put its name between the quotes of photo:"" below.
+  thanks: { photo:"", alt:"", title:"<orange>Thank YOU!</orange>", message:"Let's continue to <b>empower</b> the young, the seniors, and the disheartened to <b>flourish</b> in <b>strength and resilience!</b>" },
+  // Slide shown after they press Send. {name} becomes the first name they entered.
+  done: { title:"See you in 2027, {name}", photos:["photos/heart-kids.jpg","photos/jingle-bells.jpg"] }
+};
+/* =====================  END OF SETTINGS  ===================== */
+</script>
+<script>
+{
+const ICON={
+  pause:'<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5" fill="currentColor"/><rect x="14" y="4" width="5" height="16" rx="1.5" fill="currentColor"/></svg>',
+  play:'<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z" fill="currentColor"/></svg>',
+  prev:'<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5.5 4.5 12 11 18.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  next:'<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5.5 19.5 12 13 18.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
+const THEMES={navy:["#002169","#fff"],light:["#f4f6fc","#002169"]};
+const PALETTE=[["var(--tomato)","var(--ink)"],["var(--cobalt)","var(--paper)"],["var(--lime)","var(--ink)"],["var(--ink)","var(--paper)"],["var(--sun)","var(--ink)"],["var(--blush)","var(--ink)"],["var(--teal)","var(--ink)"],["var(--paper)","var(--ink)"]];
+const SHAPES=["var(--sun)","var(--lime)","var(--tomato)","var(--blush)","var(--cobalt)","var(--paper)"];
+const SCALES={agree:["Strongly Disagree","Disagree","Neutral","Agree","Strongly Agree"],satisfied:["Very Dissatisfied","Dissatisfied","Neutral","Satisfied","Very Satisfied"]};
+const FACES=[["😞","Rough"],["😕","Meh"],["🙂","Good"],["😄","Great"],["🤩","Loved it"]];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const split=o=>{const [a,...b]=String(o).split(" | ");return [a.trim(),b.join(" | ").trim()]};
+const A={}, RULES=[], ORDER=[], FSHOW={};
+const dobOk=v=>{const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v);if(!m)return false;const d=new Date(+m[3],m[2]-1,+m[1]);return d.getDate()==+m[1]&&d.getMonth()==m[2]-1&&+m[3]>=1900&&d<=new Date()}, postalOk=v=>/^\d{6}$/.test(v);
+const rich=s=>esc(s).replace(/&lt;(\/?)(b|big)&gt;/g,"<$1$2>").replace(/&lt;orange&gt;/g,'<span class="hl">').replace(/&lt;\/orange&gt;/g,"</span>");
+const emailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), phoneOk=v=>v.replace(/\D/g,"").length>=8;
+const filled=(id)=>Array.isArray(A[id])?A[id].length>0:A[id]!==undefined&&A[id]!==null&&A[id]!=="";
+function reg(id,multi,kind,required){ if(!id) return; if(!ORDER.includes(id)) ORDER.push(id); A[id]=multi?[]:(kind==="text"?"":null); RULES.push({id,kind,required}) }
+const optBtns=(id,opts,mode,cls="opts")=>`<div class="${cls}" data-${mode}="${esc(id)}">${opts.map(o=>{const [v,d]=split(o);return `<button type="button" class="opt" data-v="${esc(v)}" aria-pressed="false">${esc(v)}${d?`<br><span style="font:400 14px Inter">${esc(d)}</span>`:""}</button>`}).join("")}</div>`;
+
+function recapCard(c){
+  const pic=c.photo?`<img class="pic" src="${esc(c.photo)}" alt="${esc(c.alt||"")}" onerror="this.remove()">`:"";
+  return pic+`<div class="rtext">${recapBody(c)}</div>`;
+}
+function recapBody(c){
+  if(c.type==="number") return `<p style="margin:${c.photo?"0":"auto"} 0 -4px">${esc(c.before)}</p><div class="big" data-count="${Number(c.number)||0}">0</div><div class="unit">${esc(c.unit)}</div>${c.after?`<p class="sub" style="margin-top:12px">${esc(c.after)}</p>`:""}`;
+  if(c.type==="list") return `<h2>${esc(c.title)}</h2><ul class="moments">${(c.items||[]).map(m=>`<li><b>${esc(m[0])}</b><span>${esc(m[1])}</span></li>`).join("")}</ul>`;
+  return `${c.small?`<p class="sub">${esc(c.small)}</p>`:""}<h1>${rich(c.title)}</h1>${c.text?`<p>${esc(c.text)}</p>`:""}`;
+}
+function surveyCard(q){
+  reg(q.id,q.type==="multi",q.type==="text"?"text":q.type,q.required);
+  let body="";
+  if(q.type==="faces") body=`<div class="faces" data-single="${esc(q.id)}">${FACES.map((f,i)=>`<button type="button" class="opt" data-v="${i+1}" aria-pressed="false">${f[0]}<small>${f[1]}</small></button>`).join("")}</div>`;
+  else if(q.type==="scale") body=`<div class="scale" data-single="${esc(q.id)}">${Array.from({length:11},(_,i)=>`<button type="button" class="opt" data-v="${i}" aria-pressed="false">${i}</button>`).join("")}</div><div class="ends"><span>${esc(q.low||"0")}</span><span>${esc(q.high||"10")}</span></div>`;
+  else if(q.type==="choice") body=optBtns(q.id,q.options||[],"single");
+  else if(q.type==="multi") body=optBtns(q.id,q.options||[],"multi","chips");
+  else body=`<textarea data-f="${esc(q.id)}"${q.maxWords?` data-maxw="${Number(q.maxWords)}"`:""} placeholder="${esc(q.placeholder||"")}" style="margin-top:6px" aria-label="${esc(q.title)}"></textarea>${q.maxWords?`<div class="wc" data-wc="${esc(q.id)}">0 / ${Number(q.maxWords)} words</div>`:""}`;
+  return {html:`<h2>${esc(q.title)}</h2>${q.text?`<p>${esc(q.text)}</p>`:""}${body}`,ids:[q.id]};
+}
+function updateCard(c){
+  const ids=[];
+  const fields=(c.fields||[]).map(f=>{
+    const k=f.kind||"short"; ids.push(f.id);
+    reg(f.id,k==="multi",k==="choice"||k==="multi"||k==="likert"||k==="select"?"choice":"text",f.required);
+    if(f.showIf)FSHOW[f.id]=f.showIf;
+    const wrap=x=>`<div class="fld" data-fld="${esc(f.id)}"${f.showIf?" hidden":""}>${x}</div>`;
+    return wrap((()=>{
+    const lab=`${esc(f.label)}${f.required?' <span class="req">required</span>':""}`, fid="f-"+esc(f.id);
+    if(k==="likert") return `<div class="stmt">${esc(f.label)}</div><div class="lik" data-single="${esc(f.id)}">${(SCALES[f.scale]||SCALES.agree).map(o=>`<button type="button" class="opt" data-v="${esc(o)}" aria-pressed="false">${esc(o)}</button>`).join("")}</div>`;
+    if(k==="choice"||k==="multi") return `${f.label?`<label>${lab}</label>`:""}${optBtns(f.id,f.options||[],k==="choice"?"single":"multi","chips")}`.replace('class="chips"','class="chips" style="margin-top:0"');
+    if(k==="long") return `<label for="${fid}">${lab}</label><textarea id="${fid}" data-f="${esc(f.id)}"${f.maxWords?` data-maxw="${Number(f.maxWords)}"`:""} style="min-height:90px" placeholder="${esc(f.placeholder||"")}"></textarea>${f.maxWords?`<div class="wc" data-wc="${esc(f.id)}">0 / ${Number(f.maxWords)} words</div>`:""}`;
+    if(k==="monthyear"){const now=new Date().getFullYear(),from=f.fromYear||1990;
+      const months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      return `<label>${lab}</label><div class="my" data-myb="${esc(f.id)}"><select data-my="${esc(f.id)}" data-part="m" aria-label="Month"><option value="">Month</option>${months.map(m=>`<option>${m}</option>`).join("")}</select><select data-my="${esc(f.id)}" data-part="y" aria-label="Year"><option value="">Year</option>${Array.from({length:now-from+1},(_,i)=>`<option>${now-i}</option>`).join("")}</select></div><label class="check"><input type="checkbox" data-my="${esc(f.id)}" data-part="ns"><span>I'm not sure</span></label>`}
+    if(k==="select") return `<label for="${fid}">${lab}</label><select id="${fid}" data-f="${esc(f.id)}" data-kind="select"><option value="">Select…</option>${(f.options||[]).map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join("")}</select>`;
+    const t={email:"email",phone:"tel",date:"date"}[k]||"text", ac={email:"email",phone:f.id==="mobile"?"tel":"off"}[k]||({name:"name",firstName:"given-name",lastName:"family-name"}[f.id]||"off");
+    const extra=k==="dob"?' inputmode="numeric" maxlength="10"':k==="postal"?' inputmode="numeric" maxlength="6" autocomplete="postal-code"':"";
+    return `<label for="${fid}">${lab}</label><input id="${fid}" type="${t}" data-f="${esc(f.id)}" data-kind="${k}" autocomplete="${ac}"${extra} placeholder="${esc(f.placeholder||"")}"><div class="err" data-err="${esc(f.id)}"></div>`;
+  })());}).join("");
+  return {html:`<h2>${esc(c.title)}</h2>${c.text?`<p>${esc(c.text)}</p>`:""}${fields}`,ids,scrolly:true};
+}
+
+const C=[];
+CONFIG.recap.forEach(c=>C.push({auto:c.type==="list"?8:c.type==="number"?6:5,html:recapCard(c),photo:!!c.photo,theme:c.background}));
+CONFIG.survey.forEach(q=>{const r=q.fields?updateCard(q):surveyCard(q);C.push({html:r.html,ids:r.ids,scrolly:!!q.fields,showIf:q.showIf})});
+CONFIG.update.forEach(u=>{const r=updateCard(u);C.push({html:r.html,ids:r.ids,scrolly:true,showIf:u.showIf})});
+if(CONFIG.shoutout){const r=surveyCard({...CONFIG.shoutout,type:"text"});C.push({html:r.html,ids:r.ids})}
+const TH=CONFIG.thanks||{title:"Thank you!",message:""};
+C.push({final:true,scrolly:true,html:`<h1 class="th-title">${rich(TH.title)}</h1>${TH.photo?`<img class="pic thanks-pic" src="${esc(TH.photo)}" alt="${esc(TH.alt||"")}" onerror="this.remove()">`:""}<p class="thanks">${rich(TH.message)}</p>
+  <p class="privacy">${esc(CONFIG.privacy)}</p>
+  <div class="nav"><button type="button" class="back" data-back aria-label="Back">${ICON.prev}</button><button class="next" id="send">Send my update</button></div><div class="status" id="status" role="status"></div>`});
+const DP=(CONFIG.done&&CONFIG.done.photos)||[];
+C.push({done:true,html:`${DP.length?`<div class="covers">${DP.map(s=>`<img class="pic" src="${esc(s)}" alt="" onerror="this.remove()">`).join("")}</div>`:""}<h1 id="seeyou"></h1><div class="status" id="donenote" style="position:relative"></div>`});
+let SENT=false;
+
+const ruleOf=id=>RULES.find(r=>r.id===id);
+const fieldShown=id=>{const s=FSHOW[id];if(!s)return true;if(!fieldShown(s.id))return false;const v=A[s.id];return Array.isArray(v)?v.includes(s.equals):v===s.equals};
+const fieldOk=id=>{if(!fieldShown(id))return true;const r=ruleOf(id),v=A[id];if(!filled(id))return !r.required;const el=document.querySelector(`[data-f="${CSS.escape(id)}"]`),k=el&&el.dataset.kind;return k==="email"?emailOk(v):k==="phone"?phoneOk(v):k==="dob"?dobOk(v):k==="postal"?postalOk(v):true};
+function updateFields(){for(const id in FSHOW){const el=document.querySelector(`[data-fld="${CSS.escape(id)}"]`);if(el)el.hidden=!fieldShown(id)}}
+const cardOk=c=>!c.ids||c.ids.every(fieldOk);
+
+const host=document.getElementById("cards"),bars=document.getElementById("bars");
+document.getElementById("org").textContent=CONFIG.org;
+host.innerHTML=C.map((c,i)=>{const [bg,fg]=c.auto?(THEMES[c.theme]||PALETTE[i%PALETTE.length]):c.done?["#002169","#fff"]:["#f4f6fc","#002169"];let s1=SHAPES[i%SHAPES.length];if(s1===bg)s1=SHAPES[(i+1)%SHAPES.length];
+  const pos=[["55%","-8%",280],["62%","-10%",240],["70%","4%",170],["58%","-6%",200]][i%4];
+  return `<section class="card${c.final?" thankscard":""}${c.scrolly?" scrolly":""}${c.auto||c.done?"":" light"}${c.done?" donecard":""}${c.photo?" has-pic":""}" style="background:${bg};color:${fg}" aria-label="Card ${i+1} of ${C.length}">
+  ${(c.auto&&!c.photo)||c.done?`<div class="shape" style="background:${s1};width:${pos[2]}px;height:${pos[2]}px;left:${pos[0]};top:${pos[1]}"></div>`:""}
+  ${c.auto?'<div class="tapzone"></div>':""}${c.html}${c.auto&&i>0?`<button type="button" class="bwd" data-bwd aria-label="Previous">${ICON.prev}</button>`:""}${c.auto?`<button type="button" class="fwd" data-fwd aria-label="Next">${ICON.next}</button>`:""}
+  ${!c.auto&&!c.final&&!c.done?`<div class="nav"><button type="button" class="back" data-back aria-label="Back">${ICON.prev}</button><button class="next" data-next ${cardOk(c)?"":"disabled"}>Continue</button></div>`:""}</section>`}).join("");
+bars.innerHTML=C.map(()=>"<i><b></b></i>").join("");
+const cards=[...host.children],segs=[...bars.children];
+let cur=-1,timer=null,paused=false;
+
+const visible=i=>{if(C[i]&&C[i].done)return SENT;const s=C[i]&&C[i].showIf;if(!s)return true;const v=A[s.id];return Array.isArray(v)?v.includes(s.equals):v===s.equals};
+function step(d){let j=cur+d;while(j>=0&&j<C.length&&!visible(j))j+=d;go(j)}
+function refresh(){const nx=cards[cur].querySelector("[data-next]");if(nx)nx.disabled=!cardOk(C[cur])}
+const ERR={email:"That email doesn't look right.",phone:"Please include at least 8 digits.",dob:"Please enter a real date as dd/mm/yyyy.",postal:"Please enter a 6-digit postal code."};
+function showErr(el){const id=el.dataset.f,k=el.dataset.kind;if(!ERR[k])return;const bad=filled(id)&&!fieldOk(id);el.setAttribute("aria-invalid",bad);const e=document.querySelector(`[data-err="${CSS.escape(id)}"]`);if(e)e.textContent=bad?ERR[k]:""}
+function countUp(el){const end=Number(el.dataset.count)||0,t0=performance.now(),d=1300;
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){el.textContent=end.toLocaleString();return}
+  const step=t=>{const p=Math.min(1,(t-t0)/d);el.textContent=Math.round(end*(1-(1-p)**3)).toLocaleString();if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function go(i){if(i<0||i>=C.length)return;clearTimeout(timer);cur=i;
+  cards.forEach((c,k)=>c.classList.toggle("on",k===i));
+  const fg=cards[i].style.color;
+  segs.forEach((s,k)=>{s.className=k<i?"done":k===i&&C[i].auto?"on":"";s.style.color=fg;s.style.setProperty("--dur",(C[i].auto||6)+"s")});
+  document.querySelector(".top").style.color=fg;pauseBtn.style.visibility=C[i].auto?"visible":"hidden";
+  cards[i].querySelectorAll("[data-count]").forEach(countUp);
+  schedule()}
+function schedule(){clearTimeout(timer);if(C[cur].auto&&!paused)timer=setTimeout(()=>step(1),C[cur].auto*1000)}
+const pauseBtn=document.getElementById("pause");
+pauseBtn.innerHTML=ICON.pause;
+pauseBtn.onclick=()=>{paused=!paused;pauseBtn.innerHTML=paused?ICON.play:ICON.pause;pauseBtn.setAttribute("aria-label",paused?"Play":"Pause");segs[cur].querySelector("b").style.animationPlayState=paused?"paused":"running";schedule()};
+
+host.addEventListener("click",e=>{
+  if(e.target.closest("[data-fwd]")){step(1);return}
+  if(e.target.closest("[data-bwd]")){step(-1);return}
+  const z=e.target.closest(".tapzone");
+  if(z){(e.clientX-z.getBoundingClientRect().left)<z.clientWidth*0.33?step(-1):step(1);return}
+  const b=e.target.closest(".opt");
+  if(b){const p=b.parentElement,single=p.dataset.single,multi=p.dataset.multi;
+    if(single){p.querySelectorAll(".opt").forEach(o=>o.setAttribute("aria-pressed",o===b));A[single]=/^\d+$/.test(b.dataset.v)?Number(b.dataset.v):b.dataset.v}
+    if(multi){b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");A[multi]=[...p.querySelectorAll("[aria-pressed=true]")].map(o=>o.dataset.v)}
+    updateFields();refresh();return}
+  if(e.target.closest("[data-next]"))step(1);
+  if(e.target.closest("[data-back]"))step(-1);
+});
+function wordLimit(el){const max=+el.dataset.maxw;if(!max)return;const words=el.value.match(/\S+/g)||[];
+  if(words.length>max){const re=new RegExp("^\\s*(?:\\S+\\s+){"+(max-1)+"}\\S+");const m=el.value.match(re);if(m)el.value=m[0]}
+  const n=Math.min(words.length,max),wc=document.querySelector(`[data-wc="${CSS.escape(el.dataset.f)}"]`);if(wc){wc.textContent=`${n} / ${max} words`;wc.classList.toggle("full",n>=max)}}
+function onMY(el){const id=el.dataset.my,box=document.querySelector(`[data-myb="${CSS.escape(id)}"]`);
+  const m=box.querySelector("[data-part=m]"),y=box.querySelector("[data-part=y]"),ns=document.querySelector(`[data-my="${CSS.escape(id)}"][data-part=ns]`);
+  m.disabled=y.disabled=ns.checked;A[id]=ns.checked?"I'm not sure":(m.value&&y.value?`${m.value} ${y.value}`:"");refresh()}
+function onInput(e){const el=e.target;if(el.dataset.my){onMY(el);return}const f=el.dataset.f;if(!f)return;wordLimit(el);
+  if(el.dataset.kind==="dob"&&!(e.inputType||"").startsWith("delete")){const d=el.value.replace(/\D/g,"").slice(0,8);el.value=d.length>4?`${d.slice(0,2)}/${d.slice(2,4)}/${d.slice(4)}`:d.length>2?`${d.slice(0,2)}/${d.slice(2)}`:d}
+  if(el.dataset.kind==="postal")el.value=el.value.replace(/\D/g,"").slice(0,6);
+  A[f]=el.value.trim();if(el.getAttribute("aria-invalid")==="true")showErr(el);updateFields();refresh()}
+host.addEventListener("input",onInput);host.addEventListener("change",e=>{if(e.target.tagName==="SELECT"||e.target.dataset.my)onInput(e)});
+host.addEventListener("focusout",e=>{if(e.target.dataset.f)showErr(e.target)});
+document.addEventListener("keydown",e=>{if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||C[cur].done)return;
+  if(e.key==="ArrowRight"&&C[cur].auto)step(1);if(e.key==="ArrowLeft")step(-1)});
+
+const show=id=>{const v=A[id];if(id==="satisfaction"&&v)return FACES[v-1][1];return Array.isArray(v)?v.join(", "):v};
+function renderSummary(){
+  document.getElementById("sum").innerHTML=`<div class="name">${esc(A.name||"You")}</div><div class="stats">${(CONFIG.summary||[]).map(([l,id])=>`<div style="grid-column:1/-1"><span>${esc(l)}</span><b>${esc(show(id)||"–")}</b></div>`).join("")}</div>`}
+function payload(){const o={submittedAt:new Date().toISOString()};
+  const skip=new Set();C.forEach((c,i)=>{if(!visible(i))(c.ids||[]).forEach(id=>skip.add(id))});for(const id in FSHOW)if(!fieldShown(id))skip.add(id);
+  for(const id of ORDER){const v=skip.has(id)?"":A[id];o[id]=Array.isArray(v)?v.join("; "):(v??"")}
+  if(typeof o.email==="string")o.email=o.email.toLowerCase();return o}
+function finish(note){SENT=true;
+  document.getElementById("seeyou").textContent=(CONFIG.done&&CONFIG.done.title||"See you, {name}").replace("{name}",A.firstName||A.name||"friend");
+  document.getElementById("donenote").innerHTML=note||"";go(C.length-1)}
+document.getElementById("send").onclick=async e=>{
+  const btn=e.currentTarget,st=document.getElementById("status"),data=payload();
+  if(!CONFIG.flowUrl){finish(`Preview mode: nothing was sent.<br>Excel columns needed (in this order):<pre>${esc(Object.keys(data).join("\t"))}</pre>The row that would be added:<pre>${esc(JSON.stringify(data,null,2))}</pre>`);return}
+  btn.disabled=true;btn.textContent="Sending…";st.textContent="";
+  try{await fetch(CONFIG.flowUrl,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(data)});finish()}
+  catch(err){btn.disabled=false;btn.textContent="Try again";st.textContent="Couldn't send. Check your connection and tap again."}
+};
+go(0);
+}
+</script>
+</body>
+</html>
